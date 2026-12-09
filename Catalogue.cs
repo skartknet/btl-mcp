@@ -128,7 +128,7 @@ public class Catalogue(HttpClient http)
 [McpServerToolType]
 public class Tools(Catalogue cat)
 {
-    [McpServerTool(Name = "search_tools", ReadOnly = true), Description("Search the Brunswick Tool Library catalogue by keyword (e.g. 'drill', 'ladder'). Returns matching tools with quantity, shelf location and link.")]
+    [McpServerTool(Name = "search_tools", ReadOnly = true, Destructive = false, OpenWorld = true), Description("Search the Brunswick Tool Library catalogue by keyword (e.g. 'drill', 'ladder'). Returns matching tools with quantity, shelf location and link.")]
     public async Task<object> Search(
         [Description("Keywords; all must match name, category or location")] string query,
         [Description("Optional category filter, e.g. 'Power Tools', 'Garden Tools'")] string? category = null,
@@ -139,10 +139,10 @@ public class Tools(Catalogue cat)
         return new { total = hits.Count, items = hits.Take(Math.Clamp(limit, 1, 100)) };
     }
 
-    [McpServerTool(Name = "list_categories", ReadOnly = true), Description("List catalogue categories with item counts.")]
+    [McpServerTool(Name = "list_categories", ReadOnly = true, Destructive = false, OpenWorld = true), Description("List catalogue categories with item counts.")]
     public async Task<object> ListCategories(CancellationToken ct = default) =>
         (await cat.GetAll(ct)).SelectMany(i => i.Categories).GroupBy(c => c).Select(g => new { category = g.Key, count = g.Count() }).OrderBy(x => x.category);
 
-    [McpServerTool(Name = "get_item", ReadOnly = true), Description("Full details for one tool (manufacturer, model, description, manuals). Use an id from search_tools.")]
+    [McpServerTool(Name = "get_item", ReadOnly = true, Destructive = false, OpenWorld = true), Description("Full details for one tool (manufacturer, model, description, manuals). Use an id from search_tools.")]
     public Task<object> GetItem([Description("Item id")] int id, CancellationToken ct = default) => cat.Detail(id, ct);
 }
